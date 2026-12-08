@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片原图镜像工具 - 批量版</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-full flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-arrows-split-up-and-left text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">镜像大师·批量版</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">多图批量无损镜像与打包下载</p>
+                </div>
+            </div>
+            <div id="header-actions" class="hidden flex items-center space-x-2">
+                <button id="add-more-btn" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition border border-slate-700 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i> 添加图片
+                </button>
+                <button id="clear-all-btn" class="px-3 py-1.5 text-xs font-medium bg-rose-900/30 hover:bg-rose-900/50 text-rose-300 rounded-lg transition border border-rose-800/50 flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i> 清空
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col">
+
+        <!-- Upload View State -->
+        <div id="upload-section" class="flex-1 flex flex-col items-center justify-center">
+            <div class="w-full max-w-xl mx-auto">
+                <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-800/40 hover:bg-slate-800/80 rounded-3xl p-8 sm:p-12 text-center transition-all duration-300 cursor-pointer shadow-2xl relative group">
+                    <input type="file" id="file-input" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" aria-label="批量上传图片">
+                    
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-500/20 transition-all duration-300 shadow-inner">
+                        <i class="fa-solid fa-images text-3xl"></i>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-semibold text-white mb-2">点击或拖拽多张图片到这里</h2>
+                    <p class="text-sm text-slate-400 mb-6">支持手机相册多选上传（PNG, JPG, WEBP 等）</p>
+
+                    <div class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm shadow-lg shadow-indigo-600/30 transition-all">
+                        <i class="fa-solid fa-folder-open mr-2"></i> 选择多张图片
+                    </div>
+                </div>
+
+                    <div class="grid grid-cols-3 gap-4 mt-8 text-center">
+                        <div class="p-4 rounded-2xl bg-slate-800/40 border border-slate-800">
+                            <i class="fa-solid fa-layer-group text-indigo-400 mb-2"></i>
+                            <h3 class="text-xs font-semibold text-slate-300">批量同时处理</h3>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-800/40 border border-slate-800">
+                            <i class="fa-solid fa-sliders text-indigo-400 mb-2"></i>
+                            <h3 class="text-xs font-semibold text-slate-300">全局与单张自定义</h3>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-800/40 border border-slate-800">
+                            <i class="fa-solid fa-download text-indigo-400 mb-2"></i>
+                            <h3 class="text-xs font-semibold text-slate-300">一键逐张独立下载</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor View State (Hidden by default) -->
+        <div id="editor-section" class="hidden flex-1 flex flex-col">
+            
+            <!-- Global Controls Bar -->
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 mb-6 shadow-xl backdrop-blur flex flex-wrap items-center justify-between gap-4">
+                
+                <!-- Global Mirror Modes -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">全局控制:</span>
+                    <button id="global-horizontal" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-md shadow-indigo-600/20 cursor-pointer">
+                        <i class="fa-solid fa-arrows-left-right"></i> 全部水平镜像
+                    </button>
+                    <button id="global-vertical" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-arrows-up-down"></i> 全部垂直镜像
+                    </button>
+                </div>
+
+                <!-- Batch Download & Add Actions -->
+                <div class="flex items-center space-x-3 w-full sm:w-auto justify-end">
+                    <label class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-2 cursor-pointer shadow-md">
+                        <i class="fa-solid fa-plus"></i> <span>添加更多</span>
+                        <input type="file" id="add-more-input" accept="image/*" multiple class="hidden">
+                    </label>
+                    <button id="download-all-btn" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-download"></i> 一键下载全部图片 (<span id="image-count">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Image Cards Grid Area -->
+            <div id="images-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically injected image cards -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer / Info -->
+    <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-auto">
+        <p>所有图片处理均在浏览器本地完成，安全隐私有保障。</p>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">操作成功</span>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // DOM Elements
+        const uploadSection = document.getElementById('upload-section');
+        const editorSection = document.getElementById('editor-section');
+        const fileInput = document.getElementById('file-input');
+        const addMoreInput = document.getElementById('add-more-input');
+        const addMoreBtn = document.getElementById('add-more-btn');
+        const clearAllBtn = document.getElementById('clear-all-btn');
+        const dropZone = document.getElementById('drop-zone');
+        const imagesGrid = document.getElementById('images-grid');
+        const headerActions = document.getElementById('header-actions');
+        const globalHorizontalBtn = document.getElementById('global-horizontal');
+        const globalVerticalBtn = document.getElementById('global-vertical');
+        const downloadAllBtn = document.getElementById('download-all-btn');
+        const imageCountSpan = document.getElementById('image-count');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+
+        // Application State
+        let imagesList = []; // Array of objects: { id, file, imgObj, horizontal, vertical }
+        let globalHorizontal = true;
+        let globalVertical = false;
+
+        // Toast notification helper
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-amber-400 text-lg';
+            }
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Handle files selection
+        function handleFiles(files) {
+            if (!files || files.length === 0) return;
+
+            let loadedCount = 0;
+            const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+
+            if (validFiles.length === 0) {
+                showToast('请选择有效的图片文件', 'error');
+                return;
+            }
+
+            validFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        imagesList.push({
+                            id: 'img_' + Math.random().toString(36).substring(2, 9),
+                            file: file,
+                            name: file.name,
+                            type: file.type || 'image/png',
+                            imgObj: img,
+                            width: img.naturalWidth,
+                            height: img.naturalHeight,
+                            horizontal: globalHorizontal,
+                            vertical: globalVertical,
+                            dataUrl: e.target.result
+                        });
+
+                        loadedCount++;
+                        if (loadedCount === validFiles.length) {
+                            updateUIState();
+                            renderAllCards();
+                            showToast(`成功加载 ${validFiles.length} 张图片`);
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Update UI View States
+        function updateUIState() {
+            if (imagesList.length > 0) {
+                uploadSection.classList.add('hidden');
+                editorSection.classList.remove('hidden');
+                headerActions.classList.remove('hidden');
+                imageCountSpan.textContent = imagesList.length;
+            } else {
+                uploadSection.classList.remove('hidden');
+                editorSection.classList.add('hidden');
+                headerActions.classList.add('hidden');
+            }
+        }
+
+        // Render all cards in grid
+        function renderAllCards() {
+            imagesGrid.innerHTML = '';
+            imagesList.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800/40 border border-slate-800 rounded-3xl p-5 flex flex-col shadow-xl relative';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                        <span class="text-xs font-medium text-slate-300 truncate max-w-[150px] sm:max-w-[200px]" title="${item.name}">${index + 1}. ${item.name}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-mono">${item.width}x${item.height}</span>
+                            <button onclick="removeImage('${item.id}')" class="text-slate-400 hover:text-rose-400 transition p-1 cursor-pointer" title="删除图片">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Preview -->
+                    <div class="flex-1 bg-slate-950/50 rounded-2xl overflow-hidden flex items-center justify-center relative p-3 border border-slate-900 min-h-[220px]">
+                        <canvas id="canvas_${item.id}" class="max-h-[260px] max-w-full object-contain rounded shadow-md"></canvas>
+                    </div>
+
+                    <!-- Card Individual Controls -->
+                    <div class="mt-4 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleCardMirror('${item.id}', 'h')" id="btn_h_${item.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 cursor-pointer ${item.horizontal ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+                                <i class="fa-solid fa-arrows-left-right"></i> 左右
+                            </button>
+                            <button onclick="toggleCardMirror('${item.id}', 'v')" id="btn_v_${item.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 cursor-pointer ${item.vertical ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
+                                <i class="fa-solid fa-arrows-up-down"></i> 上下
+                            </button>
+                        </div>
+                        <button onclick="downloadSingle('${item.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download"></i> 下载
+                        </button>
+                    </div>
+                `;
+                imagesGrid.appendChild(card);
+                drawCanvas(item);
+            });
+        }
+
+        // Draw individual canvas preview
+        function drawCanvas(item) {
+            const canvas = document.getElementById(`canvas_${item.id}`);
+            if (!canvas) return;
+
+            canvas.width = item.width;
+            canvas.height = item.height;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, item.width, item.height);
+
+            ctx.save();
+            let scaleX = item.horizontal ? -1 : 1;
+            let scaleY = item.vertical ? -1 : 1;
+            let dx = item.horizontal ? -item.width : 0;
+            let dy = item.vertical ? -item.height : 0;
+
+            ctx.scale(scaleX, scaleY);
+            ctx.drawImage(item.imgObj, dx, dy, item.width, item.height);
+            ctx.restore();
+        }
+
+        // Toggle individual image mirror
+        window.toggleCardMirror = function(id, type) {
+            const item = imagesList.find(i => i.id === id);
+            if (!item) return;
+
+            if (type === 'h') {
+                item.horizontal = !item.horizontal;
+            } else if (type === 'v') {
+                item.vertical = !item.vertical;
+            }
+            drawCanvas(item);
+
+            // Update button visual states
+            const hBtn = document.getElementById(`btn_h_${id}`);
+            const vBtn = document.getElementById(`btn_v_${id}`);
+            if (hBtn) {
+                hBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 cursor-pointer ${item.horizontal ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 border border-slate-700'}`;
+            }
+            if (vBtn) {
+                vBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 cursor-pointer ${item.vertical ? 'bg-indigo-600 text-white shadow' : 'bg-slate-800 text-slate-300 border border-slate-700'}`;
+            }
+        };
+
+        // Remove single image from list
+        window.removeImage = function(id) {
+            imagesList = imagesList.filter(i => i.id !== id);
+            updateUIState();
+            renderAllCards();
+            showToast('已移除图片');
+        };
+
+        // Download single mirrored image
+        window.downloadSingle = function(id) {
+            const item = imagesList.find(i => i.id === id);
+            if (!item) return;
+
+            const canvas = document.getElementById(`canvas_${id}`);
+            if (!canvas) return;
+
+            let mimeType = item.type;
+            if (mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') {
+                mimeType = 'image/png';
+            }
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    showToast('下载失败', 'error');
+                    return;
+                }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+
+                const lastDot = item.name.lastIndexOf('.');
+                let baseName = lastDot !== -1 ? item.name.substring(0, lastDot) : item.name;
+                let ext = lastDot !== -1 ? item.name.substring(lastDot) : '.png';
+                a.download = `${baseName}_mirrored${ext}`;
+
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('单张下载成功！');
+            }, mimeType, 1.0);
+        };
+
+        // Global Horizontal & Vertical Controls
+        globalHorizontalBtn.addEventListener('click', () => {
+            globalHorizontal = !globalHorizontal;
+            imagesList.forEach(item => item.horizontal = globalHorizontal);
+            
+            if (globalHorizontal) {
+                globalHorizontalBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-md shadow-indigo-600/20 cursor-pointer';
+            } else {
+                globalHorizontalBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer';
+            }
+            renderAllCards();
+            showToast(globalHorizontal ? '已全部设为水平镜像' : '已全部取消水平镜像');
+        });
+
+        globalVerticalBtn.addEventListener('click', () => {
+            globalVertical = !globalVertical;
+            imagesList.forEach(item => item.vertical = globalVertical);
+            
+            if (globalVertical) {
+                globalVerticalBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-md shadow-indigo-600/20 cursor-pointer';
+            } else {
+                globalVerticalBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer';
+            }
+            renderAllCards();
+            showToast(globalVertical ? '已全部设为垂直镜像' : '已全部取消垂直镜像');
+        });
+
+        // Batch download all images individually one by one (Sequential direct download)
+        downloadAllBtn.addEventListener('click', async () => {
+            if (imagesList.length === 0) return;
+
+            showToast(`开始依次下载 ${imagesList.length} 张图片...`, 'success');
+
+            for (let i = 0; i < imagesList.length; i++) {
+                const item = imagesList[i];
+                const canvas = document.getElementById(`canvas_${item.id}`);
+                if (!canvas) continue;
+
+                let mimeType = item.type;
+                if (mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') {
+                    mimeType = 'image/png';
+                }
+
+                await new Promise((resolve) => {
+                    canvas.toBlob((blob) => {
+                        if (blob) {
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+
+                            const lastDot = item.name.lastIndexOf('.');
+                            let baseName = lastDot !== -1 ? item.name.substring(0, lastDot) : item.name;
+                            let ext = lastDot !== -1 ? item.name.substring(lastDot) : '.png';
+                            a.download = `${baseName}_mirrored${ext}`;
+
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            URL.revokeObjectURL(url);
+                        }
+                        // Add a slight delay between downloads so the browser handles multiple single-file downloads reliably
+                        setTimeout(resolve, 400);
+                    }, mimeType, 1.0);
+                });
+            }
+
+            showToast('所有图片已全部触发下载！');
+        });
+
+        // Clear all images
+        clearAllBtn.addEventListener('click', () => {
+            imagesList = [];
+            updateUIState();
+            showToast('已清空所有图片');
+        });
+
+        addMoreBtn.addEventListener('click', () => {
+            addMoreInput.click();
+        });
+
+        addMoreInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFiles(e.target.files);
+                e.target.value = '';
+            }
+        });
+
+        // Upload Events
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFiles(e.target.files);
+                e.target.value = '';
+            }
+        });
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-slate-800/80');
+        });
+
+        dropZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-slate-800/80');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-slate-800/80');
+            if (e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+    </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f19dafd07fb74f42b3b8479df7526693","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
